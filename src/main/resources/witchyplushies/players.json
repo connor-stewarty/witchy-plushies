@@ -1,0 +1,44 @@
+{
+  "players": [
+    {
+      "id": "scottishbob",
+      "display_name": "Scottishbob",
+      "discord_name": "Scottishbob",
+      "username": "scottishbob",
+      "wool": "minecraft:blue_wool",
+      "dye": "minecraft:blue_dye"
+    },
+    {
+      "id": "goldtoothpick",
+      "display_name": "he is back",
+      "discord_name": "he is back",
+      "username": "GoldToothPick",
+      "wool": "minecraft:yellow_wool",
+      "dye": "minecraft:yellow_dye"
+    },
+    {
+      "id": "eeouwh",
+      "display_name": "Eeouwh",
+      "discord_name": "Eeouwh",
+      "username": "Jouzekin",
+      "wool": "minecraft:magenta_wool",
+      "dye": "minecraft:magenta_dye"
+    },
+    {
+      "id": "red_region",
+      "display_name": "Red Region",
+      "discord_name": "Red Region",
+      "username": "Red_Region",
+      "wool": "minecraft:red_wool",
+      "dye": "minecraft:red_dye"
+    }
+  ],
+  "todo": [
+    {
+      "display_name": "Starfish",
+      "discord_name": "Starfish",
+      "username": null,
+      "note": "Minecraft username is not known yet. Do not guess it. Add a players[] entry once the username is confirmed."
+    }
+  ]
+}
