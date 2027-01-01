@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "witchyplushies:block/plushie"
+    },
+    "facing=south": {
+      "model": "witchyplushies:block/plushie"
+    },
+    "facing=west": {
+      "model": "witchyplushies:block/plushie"
+    },
+    "facing=east": {
+      "model": "witchyplushies:block/plushie"
+    }
+  }
+}

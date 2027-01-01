@@ -1,0 +1,22 @@
+{
+  "scottishbob": {
+    "username": "scottishbob",
+    "slim": false,
+    "texture": "witchyplushies:textures/entity/plushie/scottishbob.png"
+  },
+  "goldtoothpick": {
+    "username": "GoldToothPick",
+    "slim": false,
+    "texture": "witchyplushies:textures/entity/plushie/goldtoothpick.png"
+  },
+  "eeouwh": {
+    "username": "Jouzekin",
+    "slim": false,
+    "texture": "witchyplushies:textures/entity/plushie/eeouwh.png"
+  },
+  "red_region": {
+    "username": "Red_Region",
+    "slim": false,
+    "texture": "witchyplushies:textures/entity/plushie/red_region.png"
+  }
+}

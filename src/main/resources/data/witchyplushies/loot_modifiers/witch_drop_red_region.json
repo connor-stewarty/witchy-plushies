@@ -1,0 +1,11 @@
+{
+  "type": "witchyplushies:witch_plushie_drop",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:entities/witch"
+    }
+  ],
+  "chance": 0.02,
+  "item": "witchyplushies:plushie_red_region"
+}

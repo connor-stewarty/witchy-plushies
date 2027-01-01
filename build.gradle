@@ -1,0 +1,180 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.152'
+    id 'idea'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+    exclude('**/*.bbmodel')
+    exclude('src/generated/**/.cache')
+}
+
+repositories {
+}
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            if (project.hasProperty('quickPlayWorld')) {
+                programArguments.addAll '--quickPlaySingleplayer', project.property('quickPlayWorld').toString()
+            }
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+def pythonExecutable = 'python3'
+
+tasks.register('downloadSkins', Exec) {
+    group = 'witchy plushies'
+    description = 'Download bundled player skins from public skin APIs and convert legacy 64x32 skins.'
+    workingDir = project.projectDir
+    commandLine pythonExecutable, 'scripts/download_skins.py'
+}
+
+tasks.register('generatePlushieResources', Exec) {
+    group = 'witchy plushies'
+    description = 'Generate blockstates, models, recipes, loot, and lang entries from players.json.'
+    workingDir = project.projectDir
+    commandLine pythonExecutable, 'scripts/generate_resources.py'
+    dependsOn 'downloadSkins'
+}
+
+tasks.register('generateSqueakSound', Exec) {
+    group = 'witchy plushies'
+    description = 'Generate the original plushie squeak sound (original synthesis, no third-party samples).'
+    workingDir = project.projectDir
+    commandLine pythonExecutable, 'scripts/generate_squeak.py'
+}
+
+tasks.named('processResources').configure {
+    dependsOn 'generatePlushieResources', 'generateSqueakSound'
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url = "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+def curseforgeProjectId = providers.environmentVariable('CURSEFORGE_PROJECT_ID')
+        .map { it.trim() }
+        .filter { !it.isEmpty() }
+        .orElse(providers.gradleProperty('curseforge_project_id'))
+        .orElse('1925889')
+def curseforgeToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+
+publishMods {
+    file = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    displayName = "${mod_name} ${mod_version}"
+    version = mod_version
+    changelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText.orElse('See CHANGELOG.md')
+    type = STABLE
+    modLoaders.add('neoforge')
+
+    curseforge {
+        projectId = curseforgeProjectId.get()
+        projectSlug = (findProperty('curseforge_project_slug') ?: 'witchy-plushies')
+        accessToken = curseforgeToken.orElse('')
+        minecraftVersions.add(minecraft_version)
+        javaVersions.add(JavaVersion.VERSION_21)
+        client = true
+        server = true
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-Xlint:deprecation')
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
